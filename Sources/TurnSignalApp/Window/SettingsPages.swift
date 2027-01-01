@@ -220,7 +220,7 @@ struct AlertsPage: View {
                     Text("Under 2 minutes").tag(120)
                     Text("Under 5 minutes").tag(300)
                 } label: {
-                    Explained("Skip \u{201C}finished\u{201D} for short tasks", "Antigravity doesn't say when a task starts, so all of its tasks count.")
+                    Explained("Skip \u{201C}finished\u{201D} for short tasks", "Antigravity doesn't say when a task starts, so you hear about its short ones too.")
                 }
             }
             Section("Quiet hours") {

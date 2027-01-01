@@ -58,13 +58,16 @@ struct StatusPill: View {
     var color: Color
 
     var body: some View {
-        Label(text, systemImage: symbol)
-            .font(.caption.weight(.medium))
-            .foregroundStyle(color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(color.opacity(0.12), in: .capsule)
-            .fixedSize()
+        HStack(spacing: 5) {
+            Image(systemName: symbol).accessibilityHidden(true)
+            Text(text)
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(color)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(color.opacity(0.12), in: .capsule)
+        .fixedSize()
     }
 }
 

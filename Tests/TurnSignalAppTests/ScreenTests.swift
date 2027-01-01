@@ -19,6 +19,8 @@ struct ScreenTests {
     func everyScreenDraws(dark: Bool) async throws {
         defer { try? FileManager.default.removeItem(at: home) }
         try await runApp()
+        let isSolid = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+        #expect(screens == nil || !isSolid, "Reduce Transparency hides the glass")
         NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let desktop = Desktop()
         desktop.orderFrontRegardless()
@@ -40,6 +42,7 @@ struct ScreenTests {
         try await panel(quiet, "panel-quiet", dark, ["Nobody is waiting", "No agents running", "One thing to fix", "Pause 1 hour"])
         try await setup(busy, dark)
         try await icons(dark)
+        if let screens { try Photo.sheet(of: screens, to: screens.appending(path: "../all-screens.png").standardizedFileURL) }
     }
 
     @Test func everyIconHasASize() {
@@ -121,7 +124,7 @@ struct ScreenTests {
     // MARK: Looking
 
     private func check(_ window: NSWindow, _ name: String, _ dark: Bool, _ words: [String]) async throws {
-        if screens != nil, !NSApp.isActive { comeForward() }
+        if screens != nil { await comeForward(with: window) }
         try await Task.sleep(for: .milliseconds(1000))
         #expect(window.frame.width > 100 && window.frame.height > 20)
         guard let screens else { return }
@@ -132,6 +135,10 @@ struct ScreenTests {
         #expect(mostly < 0.985, "\(name) is nearly all one color")
         #expect(window.isKeyWindow || !window.canBecomeKey, "\(name) was photographed as a window in the background")
         let text = try photo.text()
+        // The desktop behind is colorful, so a plain gray window isn't letting any of it through.
+        if let color = photo.color(x: 185, y: 560) {
+            #expect((color.max() ?? 0) - (color.min() ?? 0) > 0.02, "\(name) should be glass, and it's gray")
+        }
         print("Picture \(name): \(photo.size), key \(window.isKeyWindow), \(Int(mostly * 100))% one color")
         text.forEach { print("   \($0)") }
         // Small type measures well under its real contrast, since its edges blend with what's behind. Save is switched off.
@@ -142,13 +149,16 @@ struct ScreenTests {
         #expect(missing.isEmpty, "\(name) doesn't show \(missing)")
     }
 
-    /// macOS lets an app take the front only when the one in front steps back.
-    private func comeForward() {
-        let front = NSWorkspace.shared.frontmostApplication
-        if front != .current { front?.hide() }
-        NSApp.activate(ignoringOtherApps: true)
-        NSRunningApplication.current.activate(options: [.activateAllWindows])
-        print("In front was \(front?.bundleIdentifier ?? "nothing"), active \(NSApp.isActive)")
+    /// macOS lets an app take the front only when the one in front steps back, and doesn't always agree the first time.
+    private func comeForward(with window: NSWindow) async {
+        for _ in 0..<20 where !NSApp.isActive || (window.canBecomeKey && !window.isKeyWindow) {
+            let front = NSWorkspace.shared.frontmostApplication
+            if front != .current { front?.hide() }
+            NSApp.activate(ignoringOtherApps: true)
+            NSRunningApplication.current.activate(options: [.activateAllWindows])
+            if window.canBecomeKey { window.makeKeyAndOrderFront(nil) }
+            try? await Task.sleep(for: .milliseconds(250))
+        }
     }
 
     /// Windows only behave like themselves in a running app. Starting it from the run loop, and not from a task, leaves
@@ -211,14 +221,17 @@ struct ScreenTests {
         let events: [(Tool, SignalKind, String, String, TimeInterval)] = [
             (.claudeCode, .finished, "h", "star-chart", 75 * 3600), (.copilot, .needsYou(.permission), "g", "recipe-box", 74 * 3600),
             (.copilot, .ended, "g", "recipe-box", 73 * 3600), (.codex, .finished, "f", "tide-table", 24 * 3600),
-            (.antigravity, .started, "e", "star-chart", 3000), (.antigravity, .finished, "e", "star-chart", 2980),
+            (.claudeCode, .started, "e", "bird-song", 3000), (.claudeCode, .finished, "e", "bird-song", 2980),
             (.codex, .needsYou(.question), "f", "tide-table", 2000), (.codex, .resumed, "f", "tide-table", 1990),
             (.codex, .ended, "f", "tide-table", 1900), (.copilot, .started, "d", "recipe-box", 900),
             (.copilot, .finished, "d", "recipe-box", 620), (.claudeCode, .started, "b", "weather-kit", 400),
             (.claudeCode, .needsYou(.permission), "b", "weather-kit", 250), (.codex, .started, "a", "map-tiles", 200),
-            (.antigravity, .started, "c", "star-chart", 90), (.codex, .needsYou(.question), "a", "map-tiles", 2),
+            (.antigravity, .finished, "i", "star-chart", 1500), (.claudeCode, .started, "c", "paint-box", 90),
+            (.codex, .needsYou(.question), "a", "map-tiles", 2),
         ]
-        for (tool, kind, session, name, ago) in events {
+        for (tool, kind, session, name, ago) in events.sorted(by: { $0.4 > $1.4 }) {
+            #expect(kind != .started || Adapters.adapter(for: tool).abilities.started,
+                "\(tool) never says when it starts, so don't show it")
             try Spool(folder: folder).add(
                 Signal(tool: tool, kind: kind, session: session, folder: name, date: now.addingTimeInterval(-ago)))
         }

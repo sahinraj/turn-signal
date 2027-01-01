@@ -64,6 +64,38 @@ struct Photo {
         self.picture = picture
     }
 
+    /// Red, green and blue at one spot, counted from the top left. Nil outside the picture.
+    func color(x: Int, y: Int) -> [CGFloat]? {
+        picture.colorAt(x: x, y: y).map { [$0.redComponent, $0.greenComponent, $0.blueComponent] }
+    }
+
+    /// Puts every picture in a folder on one big sheet, so a person can look at all of them in one file.
+    static func sheet(of folder: URL, to file: URL) throws {
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "png" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let pictures = files.compactMap { try? Data(contentsOf: $0) }.compactMap { NSBitmapImageRep(data: $0)?.cgImage }
+        let rows = stride(from: 0, to: pictures.count, by: 4).map { Array(pictures[$0..<min($0 + 4, pictures.count)]) }
+        let wide = rows.map { $0.reduce(0) { $0 + $1.width } }.max() ?? 0
+        let heights = rows.map { $0.map(\.height).max() ?? 0 }
+        guard
+            let paper = CGContext(
+                data: nil, width: wide, height: heights.reduce(0, +), bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { throw Failure(words: "There are no pictures for the sheet") }
+        var top = paper.height
+        for (row, height) in zip(rows, heights) {
+            var left = 0
+            for picture in row {
+                paper.draw(picture, in: CGRect(x: left, y: top - picture.height, width: picture.width, height: picture.height))
+                left += picture.width
+            }
+            top -= height
+        }
+        guard let image = paper.makeImage(), let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        else { throw Failure(words: "The sheet couldn't be drawn") }
+        try data.write(to: file)
+    }
+
     /// Looks only at the middle, so the backdrop doesn't make an empty window look full.
     var shareOfCommonestColor: Double {
         var counts: [Int: Int] = [:]

@@ -24,8 +24,9 @@ jobs:
         with:
           persist-credentials: false
       - run: Scripts/check.sh
-      - name: Clear the runner's own alerts off the screen
+      - name: Clear the runner's own alerts off the screen, and let glass be glass
         run: |
+          defaults write com.apple.universalaccess reduceTransparency -bool false
           ps -axo pid,comm | grep -i "authwarn\|UserNotificationCenter\|Setup Assistant" || true
           pkill -if universalAccessAuthWarn || true
       - name: Test, and draw every screen
@@ -37,6 +38,14 @@ jobs:
         with:
           name: screens
           path: build/screens
+          if-no-files-found: error
+          retention-days: 14
+      - name: Keep all of them on one sheet too, which downloads as a plain picture
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: build/all-screens.png
+          archive: false
           if-no-files-found: error
           retention-days: 14
 

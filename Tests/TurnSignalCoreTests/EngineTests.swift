@@ -131,6 +131,14 @@ import Testing
         #expect(scene.engine.state.history.map(\.outcome).first == .shortTask)
     }
 
+    /// Antigravity never says when it starts, so a short task can't be told from a long one.
+    @Test func withoutAStartEveryFinishIsSent() {
+        var scene = Scene()
+        scene.person(away)
+        scene.happens(.finished, .antigravity)
+        #expect(scene.messages == ["Antigravity finished"])
+    }
+
     @Test func shortTasksThatFailStillCount() {
         var scene = Scene()
         scene.person(away)

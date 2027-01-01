@@ -1,3 +1,5 @@
+import Foundation
+
 /// Turns an alert into the one line people read on their phone.
 public enum Wording {
     public static func text(for alert: Alert, detail: Detail) -> String {
@@ -9,6 +11,13 @@ public enum Wording {
         let first = alert.purpose == .reminder ? reminder(needs, detail) : sentence(needs, detail)
         guard !others.isEmpty else { return first }
         return "\(first). \(others.count) \(others.count == 1 ? "other" : "others") \(verb(others))"
+    }
+
+    /// What a message would look like, for the settings.
+    public static func example(_ detail: Detail) -> String {
+        let key = Session.Key(tool: .codex, session: "")
+        let item = Alert.Item(entry: UUID(), key: key, event: .needsYou, reason: .permission, folder: "weather-kit")
+        return text(for: Alert(purpose: .news, items: [item], created: .distantPast), detail: detail)
     }
 
     private static func reminder(_ items: [Alert.Item], _ detail: Detail) -> String {

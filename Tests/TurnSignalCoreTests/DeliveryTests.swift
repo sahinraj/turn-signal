@@ -177,6 +177,18 @@ import Testing
         #expect(await phone.texts == ["Codex needs you"])
     }
 
+    @Test func theAppSeesWhoWaitsAndWhenTheMessageGoes() async throws {
+        let home = TemporaryHome(), spool = Spool(folder: home.folder)
+        let center = Center(folder: home.folder, destination: Recorder(), calendar: utc)
+        try spool.add(signal(.needsYou(.question), .codex))
+        try spool.add(signal(.finished, .copilot))
+        _ = await center.update(now: start + 5, presence: atTheMac)
+        let seen = await center.snapshot(now: start + 5, presence: atTheMac)
+        #expect(seen.waiting.map(\.id.tool) == [.codex] && seen.done.map(\.id.tool) == [.copilot])
+        #expect(seen.messageDates.values.sorted() == [start + 20])
+        #expect(seen.pausedUntil == nil && !seen.isQuiet)
+    }
+
     @Test func aTestGoesEvenWhenPaused() async {
         let phone = Recorder(), home = TemporaryHome()
         let center = Center(folder: home.folder, destination: phone, calendar: utc)

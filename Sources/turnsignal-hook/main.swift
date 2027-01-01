@@ -52,8 +52,9 @@ if !result.reply.isEmpty { print(result.reply) }
         for stream in [0, 1, 2] as [Int32] {
             posix_spawn_file_actions_addopen(&actions, stream, "/dev/null", O_RDWR, 0)
         }
+        var variables: [UnsafeMutablePointer<CChar>?] = environment.map { strdup("\($0.key)=\($0.value)") } + [nil]
         var pid: pid_t = 0
-        posix_spawn(&pid, arguments[0], &actions, nil, &pointers, environ)
+        posix_spawn(&pid, arguments[0], &actions, nil, &pointers, &variables)
     }
 #endif
 exit(0)

@@ -50,9 +50,37 @@ public actor Center {
         return update
     }
 
-    /// Sends what is ready, one message at a time. Returns when there's nothing more to do now.
-    public func deliver(clock: @Sendable () -> Date = { Date() }) async {
-        guard let destination else { return }
+    /// What the windows show, taken in one go so the parts fit together.
+    public struct Snapshot: Sendable {
+        public var waiting: [Session]
+        public var running: [Session]
+        public var done: [Session]
+        /// Newest first.
+        public var history: [HistoryEntry]
+        public var pausedUntil: Date?
+        public var isQuiet: Bool
+        public var lastHeard: [String: Date]
+        /// When each waiting session's message goes out, if nothing holds it.
+        public var messageDates: [Session.Key: Date]
+        public var outbox: Outbox
+    }
+
+    public func snapshot(now: Date, presence: Presence) -> Snapshot {
+        let dates = engine.waiting.compactMap { session in
+            engine.messageDate(for: session.id, now: now, presence: presence).map { (session.id, $0) }
+        }
+        return Snapshot(
+            waiting: engine.waiting, running: engine.running, done: engine.done,
+            history: engine.state.history.sorted { $0.date > $1.date },
+            pausedUntil: engine.isPaused(at: now) ? engine.state.pausedUntil : nil, isQuiet: engine.isQuiet(at: now),
+            lastHeard: engine.state.lastHeard, messageDates: Dictionary(uniqueKeysWithValues: dates), outbox: outbox)
+    }
+
+    /// Sends what is ready, one message at a time. Returns whether it tried to send anything.
+    @discardableResult
+    public func deliver(clock: @Sendable () -> Date = { Date() }) async -> Bool {
+        guard let destination else { return false }
+        var tried = false
         while true {
             let now = clock()
             let (alert, dropped) = outbox.next(now: now) { engine.stillTrue($0, now: now) }
@@ -60,11 +88,12 @@ public actor Center {
                 engine.mark(old, now.timeIntervalSince(old.created) < Engine.newsAge ? .answered : .expired)
             }
             save()
-            guard let alert else { return }
+            guard let alert else { return tried }
+            tried = true
             let result = await destination.send(Wording.text(for: alert, detail: engine.settings.detail))
             if outbox.finish(alert.id, result, now: clock()) { engine.mark(alert, .sent) }
             save()
-            if result != .delivered { return }
+            if result != .delivered { return true }
         }
     }
 

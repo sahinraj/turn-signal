@@ -14,3 +14,11 @@ let package = Package(
         .testTarget(name: "TurnSignalCoreTests", dependencies: ["TurnSignalCore", "turnsignal-hook"]),
     ]
 )
+
+// The app itself needs AppKit and SwiftUI. Leaving it out elsewhere lets the rest build and be tested on Linux.
+#if os(macOS)
+    package.products.append(.executable(name: "TurnSignalApp", targets: ["TurnSignalApp"]))
+    package.targets.append(.executableTarget(name: "TurnSignalApp", dependencies: ["TurnSignalCore"]))
+    package.targets.append(
+        .testTarget(name: "TurnSignalAppTests", dependencies: ["TurnSignalCore", "TurnSignalApp"]))
+#endif

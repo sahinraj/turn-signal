@@ -11,7 +11,7 @@ struct GeneralPage: View {
 
     var body: some View {
         Form {
-            Section {
+            Section("Startup") {
                 Toggle(isOn: Binding(get: { model.isOpenAtLogin }, set: { model.setOpenAtLogin($0) })) {
                     Explained("Open at login", "So alerts work without you thinking about it.")
                 }
@@ -20,7 +20,11 @@ struct GeneralPage: View {
                         "Open by itself when an agent needs you",
                         "If the app was closed by a crash or an update. When you quit it yourself, it stays closed and alerts wait.")
                 }
-                Toggle("Show how many are waiting in the menu bar", isOn: $model.settings.showCount)
+            }
+            Section("Menu bar") {
+                Toggle(isOn: $model.settings.showCount) {
+                    Explained("Show how many are waiting", "A number beside the icon.")
+                }
             }
             Section("Updates") {
                 Toggle(isOn: $model.settings.checkForUpdates) {
@@ -28,7 +32,7 @@ struct GeneralPage: View {
                 }
                 LabeledContent("Version \(TurnSignal.version)") {
                     HStack {
-                        if let answer = updateAnswer { Text(answer).foregroundStyle(.secondary) }
+                        if let answer = updateAnswer { Text(answer).foregroundStyle(Color.note) }
                         if model.newVersion != nil {
                             Link("Open the download page", destination: UpdateCheck.page)
                         } else {
@@ -44,7 +48,7 @@ struct GeneralPage: View {
                     }
                 }
             }
-            Section {
+            Section("Setup") {
                 LabeledContent("Setup guide") { Button("Open", action: runSetup) }
                 LabeledContent {
                     Button("Remove…", role: .destructive) { isConfirmingRemoval = true }
@@ -72,11 +76,6 @@ struct ToolsPage: View {
                     tool: tool, state: model.hookStates[tool], settings: binding(for: tool), file: model.hookFile(of: tool),
                     preview: { model.preview(of: tool) }, connect: { model.connect(tool) },
                     disconnect: { model.disconnect(tool) })
-            }
-            Section {
-                Text("Copilot for Xcode has no way to report this yet, so it can't be connected.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -107,7 +106,7 @@ private struct ToolSection: View {
                 ToolBadge(tool: tool)
                 VStack(alignment: .leading) {
                     Text(tool.displayName).font(.headline)
-                    Text(stateText).font(.subheadline).foregroundStyle(.secondary)
+                    Text(stateText).font(.subheadline).foregroundStyle(Color.note)
                 }
                 Spacer()
                 buttons
@@ -118,7 +117,7 @@ private struct ToolSection: View {
                 if abilities.failed { Toggle("Stopped on an error", isOn: $settings.failed) }
             }
             if let note = abilities.note {
-                Text(note).font(.subheadline).foregroundStyle(.secondary)
+                Text(note).font(.subheadline).foregroundStyle(Color.note)
             }
             if state == .notConnected || state == .connected {
                 DisclosureGroup("The lines it adds", isExpanded: $isShowingLines) {
@@ -169,7 +168,7 @@ struct HookLines: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("In \((file.path as NSString).abbreviatingWithTildeInPath). The file is backed up first.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.note)
             ScrollView([.horizontal, .vertical]) {
                 Text(verbatim: text).font(.caption.monospaced()).textSelection(.enabled).padding(8)
             }
@@ -190,7 +189,7 @@ struct AlertsPage: View {
                     Text("Only when I'm away").tag(SendRule.whenAway)
                 }
                 Picker(selection: $settings.awayAfterMinutes) {
-                    ForEach([1, 2, 5, 10, 15, 30], id: \.self) { Text("\($0) minutes").tag($0) }
+                    ForEach([1, 2, 5, 10, 15, 30], id: \.self) { Text($0 == 1 ? "1 minute" : "\($0) minutes").tag($0) }
                 } label: {
                     Explained("Count me as away after", "Without touching the Mac. Locking it or putting it to sleep counts at once.")
                 }
@@ -224,9 +223,9 @@ struct AlertsPage: View {
                     Explained("Skip \u{201C}finished\u{201D} for short tasks", "Antigravity doesn't say when a task starts, so all of its tasks count.")
                 }
             }
-            Section {
+            Section("Quiet hours") {
                 Toggle(isOn: $settings.quietHours.isOn) {
-                    Explained("Quiet hours", "Alerts wait, and what still matters arrives as one message when they end.")
+                    Explained("Hold alerts for part of the day", "They wait, and what still matters arrives as one message when they end.")
                 }
                 if settings.quietHours.isOn {
                     DatePicker("From", selection: time(\.start), displayedComponents: .hourAndMinute)
@@ -286,14 +285,20 @@ struct PrivacyPage: View {
                 }
                 .pickerStyle(.radioGroup)
                 .labelsHidden()
-                LabeledContent("On your phone") { PhonePreview(text: Wording.example(detail)) }
+                // Not LabeledContent, which lines the name up with the top of a tall value.
+                HStack {
+                    Text("On your phone")
+                    Spacer()
+                    PhonePreview(text: Wording.example(detail))
+                }
+                .accessibilityElement(children: .combine)
                 if detail == .reasonAndFolder {
                     Label(
                         "A folder's name can give away what you're working on. If this chat belongs to a company, check that's fine.",
                         systemImage: "exclamationmark.triangle"
                     )
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.note)
                 }
             }
             Section("Never sent, and never kept") {
@@ -302,12 +307,16 @@ struct PrivacyPage: View {
                 }
             }
             Section("Where things are") {
-                LabeledContent("Teams address", value: "Your login keychain")
-                LabeledContent("History and settings", value: "A folder only you can read, on this Mac")
-                LabeledContent("Tracking", value: "None")
+                fact("Teams address", "Your login keychain")
+                fact("History and settings", "A folder only you can read, on this Mac")
+                fact("Tracking", "None")
             }
         }
         .formStyle(.grouped)
+    }
+
+    private func fact(_ name: LocalizedStringKey, _ value: LocalizedStringKey) -> some View {
+        LabeledContent(name) { Text(value).foregroundStyle(Color.note) }
     }
 }
 
@@ -330,16 +339,20 @@ struct SoundsPage: View {
 
     var body: some View {
         Form {
-            Section {
+            Section("Play a sound") {
                 SoundPicker("When an agent needs you", $model.settings.needsYouSound) { model.playSound(.needsYou) }
                 SoundPicker("When an agent finishes", $model.settings.finishedSound) { model.playSound(.finished) }
+            }
+            Section {
                 Slider(value: $model.settings.soundVolume, in: 0.1...1) { Text("Volume") } minimumValueLabel: {
                     Image(systemName: "speaker").accessibilityHidden(true)
                 } maximumValueLabel: {
                     Image(systemName: "speaker.wave.3").accessibilityHidden(true)
                 }
+            } header: {
+                Text("How loud")
             } footer: {
-                Text("The same two sounds for every tool. Quiet hours and pauses are silent too.")
+                Text("The same two sounds for every tool. Quiet hours and pauses are silent too.").foregroundStyle(Color.note)
             }
         }
         .formStyle(.grouped)
@@ -442,7 +455,7 @@ struct AddressField: View {
             if let complaint {
                 Label(complaint, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Color.failed)
             } else {
-                Text("It works like a password, so it's kept in your keychain and not shown again.").foregroundStyle(.secondary)
+                Text("It works like a password, so it's kept in your keychain and not shown again.").foregroundStyle(Color.note)
             }
         }
         .font(.subheadline)
@@ -470,13 +483,13 @@ struct TeamsSteps: View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(Self.steps.indices, id: \.self) { index in
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(index + 1).").monospacedDigit().foregroundStyle(.secondary)
+                    Text("\(index + 1).").monospacedDigit().foregroundStyle(Color.note)
                     Text(Self.steps[index])
                 }
             }
             Text("On a work account, your company may have to allow Workflows or this webhook. If the template isn't there, ask your IT team.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.note)
                 .padding(.top, 4)
         }
         .fixedSize(horizontal: false, vertical: true)

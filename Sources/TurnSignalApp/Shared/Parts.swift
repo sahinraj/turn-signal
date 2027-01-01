@@ -80,7 +80,7 @@ extension HealthCheck.Status {
     var color: Color {
         switch self {
         case .good: .finished
-        case .note: .secondary
+        case .note: .note
         case .problem: .failed
         }
     }

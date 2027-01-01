@@ -6,33 +6,41 @@ struct HistoryPage: View {
     var clear: () -> Void
 
     @State private var tool: Tool?
+    @State private var limit = Self.pageSize
     @State private var isConfirming = false
+
+    private static let pageSize = 100
 
     private struct Day: Identifiable {
         var id: Date
         var entries: [HistoryEntry]
     }
 
-    private var days: [Day] {
-        let shown = entries.filter { tool == nil || $0.tool == tool }
-        return Dictionary(grouping: shown) { Calendar.current.startOfDay(for: $0.date) }
+    private func days(_ shown: some Sequence<HistoryEntry>) -> [Day] {
+        Dictionary(grouping: shown) { Calendar.current.startOfDay(for: $0.date) }
             .map { Day(id: $0.key, entries: $0.value) }
             .sorted { $0.id > $1.id }
     }
 
     var body: some View {
-        let days = days
-        List {
-            ForEach(days) { day in
+        let shown = entries.filter { tool == nil || $0.tool == tool }
+        Form {
+            ForEach(days(shown.prefix(limit))) { day in
                 Section {
                     ForEach(day.entries) { HistoryRow(entry: $0) }
                 } header: {
-                    Text(day.id, format: .dateTime.weekday(.wide).month().day())
+                    DayTitle(day: day.id)
                 }
             }
+            if shown.count > limit {
+                Button("Show older alerts") { limit += Self.pageSize }.buttonStyle(.link)
+            }
         }
+        .formStyle(.grouped)
         .overlay {
-            if days.isEmpty {
+            if let tool, shown.isEmpty, !entries.isEmpty {
+                ContentUnavailableView("Nothing from \(tool.displayName) yet", systemImage: "clock")
+            } else if shown.isEmpty {
                 ContentUnavailableView(
                     "Nothing yet", systemImage: "clock",
                     description: Text("Every alert shows up here, with why it was or wasn't sent."))
@@ -51,6 +59,20 @@ struct HistoryPage: View {
     }
 }
 
+private struct DayTitle: View {
+    var day: Date
+
+    var body: some View {
+        if Calendar.current.isDateInToday(day) {
+            Text("Today")
+        } else if Calendar.current.isDateInYesterday(day) {
+            Text("Yesterday")
+        } else {
+            Text(day, format: .dateTime.weekday(.wide).month().day())
+        }
+    }
+}
+
 private struct HistoryRow: View {
     var entry: HistoryEntry
 
@@ -64,11 +86,11 @@ private struct HistoryRow: View {
                     if let folder = entry.folder { Text("in \(folder)").lineLimit(1).truncationMode(.middle) }
                 }
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.note)
             }
             Spacer()
             StatusPill(
-                text: entry.outcomeText, symbol: entry.outcomeSymbol, color: entry.outcome == .sent ? .finished : .secondary)
+                text: entry.outcomeText, symbol: entry.outcomeSymbol, color: entry.outcome == .sent ? .finished : .note)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
@@ -89,11 +111,14 @@ struct HealthPage: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Health.summary(model.checks)).font(.title3.weight(.semibold)).foregroundStyle(.primary)
                     if let date = model.lastChecked {
-                        Text("Checked at \(date, format: .dateTime.hour().minute())").font(.subheadline)
+                        Text("Checked at \(date, format: .dateTime.hour().minute())")
+                            .font(.subheadline)
+                            .foregroundStyle(Color.note)
                     }
                 }
             } footer: {
-                Text("The report holds these lines and the version numbers. It has no address, folder names or paths in it.")
+                Text("\u{201C}Copy report\u{201D} copies these lines and the version numbers. It leaves out your address, folder names and paths.")
+                    .foregroundStyle(Color.note)
             }
         }
         .formStyle(.grouped)
@@ -129,10 +154,13 @@ private struct HealthRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: check.status.symbol).foregroundStyle(check.status.color).accessibilityLabel(spoken)
+            Image(systemName: check.status.symbol)
+                .foregroundStyle(check.status.color)
+                .frame(width: 18)
+                .accessibilityLabel(spoken)
             VStack(alignment: .leading, spacing: 2) {
                 Text(check.title)
-                Text(check.detail).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(check.detail).font(.subheadline).foregroundStyle(Color.note).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             if let action = check.fix { Button(title(action)) { fix(action) } }

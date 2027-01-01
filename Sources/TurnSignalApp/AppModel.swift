@@ -39,7 +39,7 @@ final class AppModel {
     @ObservationIgnored private let hooks: HookManager
     @ObservationIgnored private let helper: HelperInstaller
     @ObservationIgnored private let secrets: any SecretStore
-    @ObservationIgnored private let presence = PresenceMonitor()
+    @ObservationIgnored private let presence: PresenceMonitor
     @ObservationIgnored private let network = NetworkMonitor()
     @ObservationIgnored private let sounds = SoundPlayer()
     @ObservationIgnored private var watcher: FolderWatcher?
@@ -52,16 +52,18 @@ final class AppModel {
     private static let addressName = "teams-address"
 
     init(
-        folder: Folder = .standard(), locations: Locations = .thisMac(), secrets: any SecretStore = KeychainStore()
+        folder: Folder = .standard(), locations: Locations = .thisMac(), secrets: any SecretStore = KeychainStore(),
+        helper source: URL = Bundle.main.bundleURL.appending(path: "Contents/Helpers/turnsignal-hook"),
+        destination: (any Destination)? = nil, presence: PresenceMonitor = PresenceMonitor()
     ) {
         self.folder = folder
         self.secrets = secrets
+        self.presence = presence
         let address = try? secrets.read(Self.addressName)
-        let destination = address.flatMap { try? TeamsDestination(address: $0) }
+        let destination = destination ?? address.flatMap { try? TeamsDestination(address: $0) }
         center = Center(folder: folder, destination: destination)
         hooks = HookManager(locations: locations, store: folder)
-        helper = HelperInstaller(
-            folder: folder, source: Bundle.main.bundleURL.appending(path: "Contents/Helpers/turnsignal-hook"))
+        helper = HelperInstaller(folder: folder, source: source)
         hasAddress = destination != nil
         settings = Saved(folder: folder).settings()
     }

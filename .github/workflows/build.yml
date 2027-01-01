@@ -24,6 +24,10 @@ jobs:
         with:
           persist-credentials: false
       - run: Scripts/check.sh
+      - name: Clear the runner's own alerts off the screen
+        run: |
+          ps -axo pid,comm | grep -i "authwarn\|UserNotificationCenter\|Setup Assistant" || true
+          pkill -if universalAccessAuthWarn || true
       - name: Test, and draw every screen
         run: swift test
         env:
@@ -33,6 +37,7 @@ jobs:
         with:
           name: screens
           path: build/screens
+          if-no-files-found: error
           retention-days: 14
 
   app:

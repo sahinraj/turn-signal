@@ -28,9 +28,7 @@ final class MenuBar: NSObject, NSWindowDelegate {
                 self?.close()
                 self?.windows.show(page)
             })
-        let host = NSHostingController(rootView: root)
-        host.sizingOptions = .preferredContentSize
-        panel.contentViewController = host
+        panel.show(root)
         panel.delegate = self
         panel.escape = { [weak self] in self?.close() }
 
@@ -153,7 +151,7 @@ final class MenuBar: NSObject, NSWindowDelegate {
 }
 
 /// A clear window that can take the keyboard without bringing the whole app forward.
-private final class Panel: NSPanel {
+final class Panel: NSPanel {
     var escape: () -> Void = {}
 
     init() {
@@ -169,6 +167,13 @@ private final class Panel: NSPanel {
         animationBehavior = .utilityWindow
         hidesOnDeactivate = false
         setAccessibilityTitle("Turn Signal")
+    }
+
+    /// The panel takes the size of what's in it, and follows when that changes.
+    func show(_ view: some View) {
+        let host = NSHostingController(rootView: view)
+        host.sizingOptions = .preferredContentSize
+        contentViewController = host
     }
 
     override var canBecomeKey: Bool { true }

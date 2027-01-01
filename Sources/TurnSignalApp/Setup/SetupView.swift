@@ -5,11 +5,18 @@ import TurnSignalCore
 struct SetupView: View {
     enum Step: Int, CaseIterable { case welcome, tools, address, test }
 
+    static let size = NSSize(width: 560, height: 540)
+
     @Bindable var model: AppModel
     var finish: () -> Void
 
-    @State private var step = Step.welcome
+    @State private var step: Step
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(model: AppModel, step: Step = .welcome, finish: @escaping () -> Void) {
+        (self.model, self.finish) = (model, finish)
+        _step = State(initialValue: step)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,7 +31,7 @@ struct SetupView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 36)
-                .padding(.top, 48)
+                .padding(.top, 12)
                 .padding(.bottom, 20)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -36,19 +43,22 @@ struct SetupView: View {
                 Spacer()
                 if let next = Step(rawValue: step.rawValue + 1) {
                     Button(step == .address && !model.hasAddress ? "Skip for now" : "Continue") { move(to: next) }
+                        .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
                 } else {
                     Button("Done") {
                         model.settings.finishedSetup = true
                         finish()
                     }
+                    .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                 }
             }
             .controlSize(.large)
             .padding(18)
         }
-        .frame(width: 560, height: 600)
+        .frame(width: Self.size.width, height: Self.size.height)
+        .frostedWindow()
         .problemAlert($model.problem)
     }
 
@@ -79,7 +89,7 @@ private struct StepTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.title.weight(.bold)).accessibilityAddTraits(.isHeader)
-            Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(text).foregroundStyle(Color.note).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.bottom, 14)
     }
@@ -87,11 +97,18 @@ private struct StepTitle: View {
 
 private struct WelcomeStep: View {
     var body: some View {
-        Chevrons().frame(height: 92).padding(.bottom, 24)
-        StepTitle(
-            "Walk away from your agents",
-            "When one of your coding agents has a question or finishes, your phone tells you. The menu bar shows who's waiting.")
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 0) {
+            Chevrons().padding(.bottom, 24)
+            StepTitle(
+                "Walk away from your agents",
+                "When one of your coding agents has a question or finishes, your phone tells you. The menu bar shows who's waiting.")
+            points
+        }
+        .frame(minHeight: 400)
+    }
+
+    private var points: some View {
+        VStack(alignment: .leading, spacing: 20) {
             point("terminal", "All your tools in one place", "Claude Code, Codex, Antigravity and Copilot.")
             point("iphone.radiowaves.left.and.right", "Through Teams, which you already have", "No new app on your phone and no account to make.")
             point("hand.raised", "Private from the start", "A message says which tool needs you. Never what you asked, and never your code.")
@@ -115,7 +132,7 @@ private struct Chevrons: View {
         HStack(spacing: 2) {
             ForEach(0..<3, id: \.self) { index in
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 62, weight: .black, design: .rounded))
+                    .font(.system(size: 72, weight: .black, design: .rounded))
                     .foregroundStyle(index < lit ? AnyShapeStyle(Color.lamp.gradient) : AnyShapeStyle(.quaternary))
             }
         }
@@ -163,7 +180,7 @@ private struct ToolsStep: View {
                     if tool == .codex, model.hookStates[tool] == .connected {
                         Text("One more step in Codex: type **/hooks** and trust Turn Signal. Codex asks this of every new hook.")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.note)
                     }
                     if shown == tool { HookLines(file: model.hookFile(of: tool), text: model.preview(of: tool)) }
                 }
@@ -207,7 +224,7 @@ private struct TestStep: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(!model.hasAddress)
-                if model.hasAddress { DeliveryLine(outbox: model.outbox) } else { Text("Add an address first.").foregroundStyle(.secondary) }
+                if model.hasAddress { DeliveryLine(outbox: model.outbox) } else { Text("Add an address first.").foregroundStyle(Color.note) }
             }
             if didSend, model.outbox.count == 0, model.outbox.refusal == nil {
                 HStack {
@@ -220,6 +237,10 @@ private struct TestStep: View {
                 Label("You're set. Go get a coffee.", systemImage: "checkmark.circle.fill").foregroundStyle(Color.finished)
             } else if didRing == false {
                 VStack(alignment: .leading, spacing: 12) { PhoneChecklist() }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("What your phone shows when an agent needs you").font(.subheadline).foregroundStyle(Color.note)
+                PhonePreview(text: Wording.example(model.settings.detail))
             }
             Divider()
             Toggle(isOn: Binding(get: { model.isOpenAtLogin }, set: { model.setOpenAtLogin($0) })) {

@@ -9,18 +9,24 @@ struct MainView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $navigation.page) {
-                Section("Settings") {
-                    ForEach(Page.settings) { page in Label(page.title, systemImage: page.symbol).tag(page) }
+                Section {
+                    ForEach(Page.settings) { page in Label { Text(page.title) } icon: { Image(systemName: page.symbol) }.tag(page) }
+                } header: {
+                    Text("Settings").foregroundStyle(Color.note)
                 }
-                Section("Activity") {
+                Section {
                     ForEach(Page.activity) { page in
-                        Label(page.title, systemImage: page.symbol)
+                        Label { Text(page.title) } icon: { Image(systemName: page.symbol) }
                             .badge(page == .health ? problems : 0)
                             .tag(page)
                     }
+                } header: {
+                    Text("Activity").foregroundStyle(Color.note)
                 }
             }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 240)
+            // Without the sidebar there'd be no way to another page.
+            .toolbar(removing: .sidebarToggle)
         } detail: {
             Group {
                 switch navigation.page ?? .general {
@@ -34,7 +40,16 @@ struct MainView: View {
                 case .health: HealthPage(model: model, show: { navigation.page = $0 })
                 }
             }
-            .navigationTitle((navigation.page ?? .general).title)
+            .frostedWindow()
+            .navigationTitle(Text((navigation.page ?? .general).title))
+            .navigationSubtitle((navigation.page ?? .general).subtitle)
+            .toolbar {
+                if model.pausedUntil == nil {
+                    Button("Pause 1 hour", systemImage: "pause.fill") { model.pauseForAnHour() }.labelStyle(.titleAndIcon)
+                } else {
+                    Button("Turn on", systemImage: "play.fill") { model.resume() }.labelStyle(.titleAndIcon)
+                }
+            }
         }
         .problemAlert($model.problem)
     }
@@ -65,7 +80,7 @@ struct Explained: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-            Text(text).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(.subheadline).foregroundStyle(Color.note).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

@@ -9,7 +9,7 @@ enum Page: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: LocalizedStringKey {
+    var title: LocalizedStringResource {
         switch self {
         case .general: "General"
         case .tools: "Tools"
@@ -19,6 +19,19 @@ enum Page: String, CaseIterable, Identifiable {
         case .teams: "Teams"
         case .history: "History"
         case .health: "Health"
+        }
+    }
+
+    var subtitle: LocalizedStringKey {
+        switch self {
+        case .general: "How the app opens and stays up to date"
+        case .tools: "Which agents report here"
+        case .alerts: "When your phone hears about it"
+        case .privacy: "What a message gives away"
+        case .sounds: "What you hear at the Mac"
+        case .teams: "Where messages go"
+        case .history: "Every alert, and why it was or wasn't sent"
+        case .health: "What works, and what to fix"
         }
     }
 
@@ -47,8 +60,8 @@ final class Navigation {
 final class Windows: NSObject, NSWindowDelegate {
     private let model: AppModel
     private let navigation = Navigation()
-    private var main: NSWindow?
-    private var setup: NSWindow?
+    private(set) var main: NSWindow?
+    private(set) var setup: NSWindow?
 
     init(model: AppModel) { self.model = model }
 
@@ -57,24 +70,26 @@ final class Windows: NSObject, NSWindowDelegate {
         model.checkHealth()
         let window =
             main
-            ?? make(
+            ?? Self.make(
                 MainView(model: model, navigation: navigation, runSetup: { [weak self] in self?.showSetup() }),
                 title: "Turn Signal", size: NSSize(width: 820, height: 600), canResize: true)
         main = window
+        // The first page's title doesn't get from the view to the window by itself.
+        window.title = String(localized: page.title)
         bringForward(window)
     }
 
     func showSetup() {
         let window =
             setup
-            ?? make(
+            ?? Self.make(
                 SetupView(model: model, finish: { [weak self] in self?.setup?.close() }), title: "Welcome to Turn Signal",
-                size: NSSize(width: 560, height: 600), canResize: false)
+                size: SetupView.size, canResize: false)
         setup = window
         bringForward(window)
     }
 
-    private func make(_ view: some View, title: String, size: NSSize, canResize: Bool) -> NSWindow {
+    static func make(_ view: some View, title: String, size: NSSize, canResize: Bool) -> NSWindow {
         let host = NSHostingController(rootView: view)
         host.sizingOptions = []
         // Without this the pages' titles and toolbar buttons never reach the window.
@@ -92,7 +107,6 @@ final class Windows: NSObject, NSWindowDelegate {
         }
         window.setContentSize(size)
         window.isReleasedWhenClosed = false
-        window.delegate = self
         window.center()
         if canResize { window.setFrameAutosaveName("main") }
         return window
@@ -101,6 +115,7 @@ final class Windows: NSObject, NSWindowDelegate {
     private func bringForward(_ window: NSWindow) {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
+        window.delegate = self
         window.makeKeyAndOrderFront(nil)
     }
 

@@ -157,7 +157,7 @@ public enum Health {
         guard facts.queued > 0, let oldest = facts.oldestQueued else {
             return HealthCheck(id: "queue", title: "Waiting to be sent", status: .good, detail: "Nothing")
         }
-        let words = facts.queued == 1 ? "1 message, since" : "\(facts.queued) messages, the oldest from"
+        let words = facts.queued == 1 ? "1 message, added" : "\(facts.queued) messages, the first added"
         return HealthCheck(id: "queue", title: "Waiting to be sent", status: .note, detail: "\(words) \(ago(oldest, now))")
     }
 

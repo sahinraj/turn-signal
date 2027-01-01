@@ -99,6 +99,8 @@ final class StandIn: @unchecked Sendable {
     private let lock = NSLock()
     private var answers: [Answer]
     private var received: [String] = []
+    private var isStopped = false
+    private let closed = DispatchSemaphore(value: 0)
     let port: UInt16
     var url: URL { URL(string: "http://127.0.0.1:\(port)/hook?sig=made-up")! }
     var bodies: [String] { lock.withLock { received } }
@@ -123,17 +125,45 @@ final class StandIn: @unchecked Sendable {
         }
         socketDescriptor = listener
         port = UInt16(bigEndian: address.sin_port)
-        Thread.detachNewThread { [weak self] in
+        Thread.detachNewThread { [self] in
             while true {
                 let client = accept(listener, nil, nil)
-                guard client >= 0, let self else { return }
-                self.serve(client)
+                if client >= 0, !lock.withLock({ isStopped }) {
+                    serve(client)
+                    continue
+                }
+                if client >= 0 { close(client) }
+                break
             }
+            // Only this thread closes it. Closed from elsewhere, its number could go to the next test's server while this
+            // one still listens on it.
+            close(listener)
+            closed.signal()
         }
     }
+
     func stop() {
+        lock.withLock { isStopped = true }
         shutdown(socketDescriptor, Int32(SHUT_RDWR))
-        close(socketDescriptor)
+        knock()
+        closed.wait()
+    }
+
+    /// Shutting down doesn't wake the listening thread on macOS. A visitor does.
+    private func knock() {
+        #if canImport(Darwin)
+            let visitor = socket(AF_INET, SOCK_STREAM, 0)
+            var address = sockaddr_in()
+            address.sin_family = sa_family_t(AF_INET)
+            address.sin_addr.s_addr = inet_addr("127.0.0.1")
+            address.sin_port = port.bigEndian
+            _ = withUnsafePointer(to: &address) { pointer in
+                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                    connect(visitor, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+                }
+            }
+            close(visitor)
+        #endif
     }
 
     private func serve(_ client: Int32) {

@@ -66,15 +66,19 @@ final class PresenceMonitor {
     var changed: () -> Void = {}
     private var isLocked = false
     private var isAsleep = false
+    private let fixed: Presence?
 
     var current: Presence {
+        if let fixed { return fixed }
         // Every kind of input. There's no named case for it, but it's what the header documents.
         let anyInput = CGEventType(rawValue: ~0)
         let idle = anyInput.map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) } ?? 0
         return Presence(isLocked: isLocked, isAsleep: isAsleep, idleSeconds: idle)
     }
 
-    init() {
+    /// Tests pass what to report, whatever the Mac they run on is doing.
+    init(always fixed: Presence? = nil) {
+        self.fixed = fixed
         let locks = DistributedNotificationCenter.default()
         observe(locks, "com.apple.screenIsLocked") { $0.isLocked = true }
         observe(locks, "com.apple.screenIsUnlocked") { $0.isLocked = false }

@@ -70,7 +70,7 @@ private struct PanelHeader: View {
                     Circle().fill(.quaternary)
                     Image(systemName: pausedUntil == nil ? "checkmark" : "pause.fill")
                         .font(.title2.weight(.semibold))
-                        .foregroundStyle(pausedUntil == nil ? Color.finished : .secondary)
+                        .foregroundStyle(pausedUntil == nil ? Color.finished : .note)
                 }
             }
             .frame(width: 52, height: 52)
@@ -78,7 +78,7 @@ private struct PanelHeader: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
-                subtitle.font(.subheadline).foregroundStyle(.secondary)
+                subtitle.font(.subheadline).foregroundStyle(Color.note)
             }
             Spacer(minLength: 0)
         }
@@ -123,7 +123,7 @@ private struct ProblemCard: View {
             HStack {
                 Label(summary, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Color.failed)
                 Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: "chevron.right").foregroundStyle(Color.note).accessibilityHidden(true)
             }
             .font(.subheadline.weight(.medium))
             .padding(.horizontal, 16)
@@ -155,7 +155,7 @@ private struct WaitingCard: View {
                         HStack(spacing: 4) {
                             Text(reason).foregroundStyle(Color.needsYou).fontWeight(.medium)
                             if let folder = session.folder {
-                                Text("in \(folder)").foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                Text("in \(folder)").foregroundStyle(Color.note).lineLimit(1).truncationMode(.middle)
                             }
                         }
                         .font(.subheadline)
@@ -166,7 +166,8 @@ private struct WaitingCard: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .disabled(!canOpen)
+            // Not disabled, which would fade the name of someone who's waiting.
+            .allowsHitTesting(canOpen)
             .help(canOpen ? "Show the window it's in" : "")
 
             if isHovering {
@@ -174,7 +175,7 @@ private struct WaitingCard: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(.plain)
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.note)
                     .help("Take it off the list")
             } else {
                 Elapsed(since: session.since).font(.subheadline.weight(.medium)).foregroundStyle(Color.needsYou)
@@ -228,7 +229,7 @@ private struct Countdown: View {
             if left > 0 {
                 Text("Messages you in \(Elapsed.text(left.rounded(.up)))")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.note)
                     .monospacedDigit()
             }
         }
@@ -251,7 +252,7 @@ private struct OtherSessions: View {
             }
             HStack {
                 let hidden = running.count + done.count - Self.limit
-                if hidden > 0 { Text("and \(hidden) more").foregroundStyle(.secondary) }
+                if hidden > 0 { Text("and \(hidden) more").foregroundStyle(Color.note) }
                 Spacer()
                 if !done.isEmpty { Button("Clear finished", action: clear).buttonStyle(.link) }
             }
@@ -276,10 +277,15 @@ private struct OtherRow: View {
                 symbol.frame(width: 18)
                 Text(session.tool.displayName).fontWeight(.medium)
                 if let folder = session.folder {
-                    Text(folder).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    Text(folder).foregroundStyle(Color.note).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer(minLength: 4)
-                Elapsed(since: session.since).foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text(state)
+                    Elapsed(since: session.since)
+                }
+                .foregroundStyle(Color.note)
+                .fixedSize()
             }
             .font(.subheadline)
             .padding(.horizontal, 10)
@@ -289,10 +295,19 @@ private struct OtherRow: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
-        .accessibilityLabel("\(session.tool.displayName)\(session.folder.map { ", in \($0)" } ?? ""), \(state)")
+        .accessibilityLabel("\(session.tool.displayName)\(session.folder.map { ", in \($0)" } ?? ""), \(spokenState)")
     }
 
-    private var state: String {
+    private var state: LocalizedStringKey {
+        switch session.status {
+        case .running: "running"
+        case .waiting: "waiting"
+        case .finished: "finished"
+        case .failed: "error"
+        }
+    }
+
+    private var spokenState: String {
         switch session.status {
         case .running: "running"
         case .waiting: "waiting"
@@ -303,7 +318,7 @@ private struct OtherRow: View {
 
     @ViewBuilder private var symbol: some View {
         switch session.status {
-        case .running, .waiting: Image(systemName: "circle.dotted").foregroundStyle(.secondary)
+        case .running, .waiting: Image(systemName: "circle.dotted").foregroundStyle(Color.note)
         case .finished: Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.finished)
         case .failed: Image(systemName: "xmark.octagon.fill").foregroundStyle(Color.failed)
         }

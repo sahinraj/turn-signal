@@ -21,16 +21,16 @@ Shape carries the state, and color only backs it up.
 
 The panel is a few separate cards of glass with nothing around them. Cards for agents that wait carry a little amber, the rest are clear. On macOS 26 and later it's Liquid Glass. Before that it's the system's blurred material in the same shapes, and with Reduce Transparency on it's solid.
 
-Windows use the system's own sidebar and forms, which bring their own glass. Glass is for what floats, so nothing inside a window gets it again.
+Windows use the system's own sidebar and forms, which bring their own glass. The page behind a form is frosted, so a little of the desktop shows through. Glass cards are for what floats, so nothing inside a window gets it again.
 
 ## Color
 
 | Use | Light | Dark |
 | --- | --- | --- |
-| Needs you (amber) | `#A35400` text, `#FF9F0A` lamp | `#FFB340` |
+| Needs you (amber) | `#8A4500` text, `#FF9F0A` lamp | `#FFB340` |
 | Finished (teal) | `#0B6F6A` | `#62D3CA` |
 | Failed (red) | `#B62F27` | `#FF8B81` |
-| Running | secondary label | secondary label |
+| Small explanations, running | black at 66% | white at 66% |
 
 Everything else is the system's own: window materials, label colors and the accent color the person picked.
 

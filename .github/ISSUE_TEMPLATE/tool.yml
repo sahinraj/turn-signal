@@ -1,0 +1,24 @@
+name: Another coding tool
+description: Ask for an agent that Turn Signal can't hear yet.
+labels: ["type:feat", "status:needs-triage"]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and version
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Link to its page about hooks or notifications
+      description: A tool needs some way to run a command when it stops or asks. Without one, it can't be added.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can write the adapter
+        - label: I can test it

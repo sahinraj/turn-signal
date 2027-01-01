@@ -1,10 +1,17 @@
-<p align="center"><img src="Assets/icon.png" width="144" alt="Three amber chevrons on a dark tile"></p>
+<p align="center"><a href="https://sahinraj.github.io/turn-signal/"><img src="site/assets/social-preview.png" alt="Turn Signal: know when a coding agent needs you. The menu bar panel shows one agent waiting, and a phone shows the message."></a></p>
 
 <h1 align="center">Turn Signal</h1>
 
 <p align="center">Your phone tells you when a coding agent on your Mac needs you.</p>
 
-<p align="center"><a href="https://github.com/sahinraj/turn-signal/actions/workflows/build.yml"><img src="https://github.com/sahinraj/turn-signal/actions/workflows/build.yml/badge.svg" alt="Mac build check"></a></p>
+<p align="center">
+  <a href="https://github.com/sahinraj/turn-signal/actions/workflows/build.yml"><img src="https://github.com/sahinraj/turn-signal/actions/workflows/build.yml/badge.svg" alt="Mac build check"></a>
+  <a href="docs/INSTALL.md"><img src="https://img.shields.io/badge/macOS-14%2B-241505" alt="macOS 14 or later"></a>
+  <a href="Package.swift"><img src="https://img.shields.io/badge/Swift-6-f58a00" alt="Swift 6"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffa21f" alt="MIT license"></a>
+</p>
+
+<p align="center"><a href="https://sahinraj.github.io/turn-signal/">Website</a> · <a href="#install">Install</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/sahinraj/turn-signal/issues/new/choose">Report a problem</a></p>
 
 You start an agent, then you leave your desk. It stops to ask for permission a minute later and waits there for an hour. Turn Signal sits in the menu bar, watches all your agents in one place, and sends a message to Microsoft Teams when one needs you or finishes. Teams is already on your phone, so there's nothing new to install there.
 
@@ -18,6 +25,8 @@ You start an agent, then you leave your desk. It stops to ask for permission a m
 - **Not too many.** Alerts that come together are grouped, short tasks can be skipped, and quiet hours hold everything until they end.
 - **Nothing gets lost.** With no network, or with the app closed, alerts wait. Old ones that no longer matter are dropped.
 - **It looks after itself.** Health shows what's broken in plain words, with a button to fix it.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/panel-dark.png"><img src="site/assets/panel-light.png" width="396" alt="The menu bar panel. Two agents need you: Claude Code for a permission and Codex with a question. Three more sessions are listed below."></picture><br><sub>The real app on macOS 26, with made-up sessions</sub></p>
 
 ## What it can hear
 
@@ -87,8 +96,10 @@ Each tool calls a small helper through its own hooks. The helper writes one file
 
 ## Contributing
 
-Run `swift test` and `Scripts/check.sh` before you open a pull request. Never put a real webhook address in an issue or a test. The [spec](docs/SPEC.md) and the [design notes](docs/DESIGN.md) say why things are the way they are.
+Bug reports, ideas and new tools are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the checks, and the [spec](docs/SPEC.md) and [design notes](docs/DESIGN.md) say why things are the way they are. Found a security problem? [Report it privately](SECURITY.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT, by [Sahin Raj](https://github.com/sahinraj). See [LICENSE](LICENSE).
+
+Turn Signal is an independent project. It isn't affiliated with or endorsed by Anthropic, OpenAI, Google, GitHub or Microsoft.

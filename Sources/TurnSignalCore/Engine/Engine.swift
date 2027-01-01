@@ -49,6 +49,12 @@ public struct Engine: Sendable {
         state.sessions.filter { $0.status == .finished || $0.status == .failed }.sorted { $0.since > $1.since }
     }
 
+    /// When the message about a waiting session goes out, if it hasn't yet and nothing holds it.
+    public func messageDate(for key: Session.Key, now: Date, presence: Presence) -> Date? {
+        guard maySend(now: now, away: presence.isAway(after: settings.awayAfterMinutes)) else { return nil }
+        return index(of: key).flatMap { state.sessions[$0].pending?.due }
+    }
+
     public func isPaused(at now: Date) -> Bool { state.pausedUntil.map { $0 > now } ?? false }
 
     public func isQuiet(at now: Date) -> Bool {

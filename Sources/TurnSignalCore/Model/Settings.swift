@@ -64,6 +64,8 @@ public struct Settings: Codable, Sendable, Equatable {
     public var needsYouSound = "signal-up"
     public var finishedSound = "signal-down"
     public var soundVolume = 0.8
+    public var checkForUpdates = false
+    public var finishedSetup = false
 
     public init() {}
 

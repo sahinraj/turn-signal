@@ -1,7 +1,5 @@
 # Product spec
 
-Turn Signal is a working name.
-
 ## The problem
 
 You start a coding agent, then you leave your desk. The agent finishes, or stops to ask for permission, and nobody tells you. Each tool has its own sound or banner, and all of them stay on the Mac. An agent that asked one question at 2:05 is still waiting at 3:30.
@@ -30,7 +28,7 @@ Anyone on macOS 14 or later who runs one or more coding agents and isn't always 
 
 | Word | Meaning |
 | --- | --- |
-| Needs you | An agent is waiting: a question, a permission prompt, or an idle prompt |
+| Needs you | An agent is waiting: a question or a permission prompt |
 | Finished | An agent ended its turn |
 | Failed | A turn ended on an error, such as a usage limit |
 | Running | An agent is working |
@@ -41,10 +39,10 @@ Anyone on macOS 14 or later who runs one or more coding agents and isn't always 
 
 | Tool | Finished | Question | Permission prompt | Failed | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Claude Code | Yes | Yes | Yes | Yes | Questions arrive as a permission notice |
+| Claude Code | Yes | Yes | Yes | Yes | A permission alert comes about 6 seconds after the prompt |
 | Codex | Yes | Yes | Yes | No | New hooks have to be trusted once with `/hooks` |
 | Antigravity | Yes | Yes | No | Yes | There is no hook for a permission prompt |
-| GitHub Copilot CLI | Yes | Yes | Yes | Yes | |
+| GitHub Copilot CLI | Yes | Yes | Yes | Partly | Only an error that ends the session can be told apart |
 | Copilot in VS Code | Yes | Partly | Partly | Partly | Reads the Copilot CLI hooks folder, in preview |
 | Copilot for Xcode | No | No | No | No | No hooks as of 0.51.0 |
 
@@ -58,12 +56,12 @@ The app shows this table in each tool's settings, so nobody counts on an alert t
 2. **Agent asks, you're at the Mac.** It waits 20 seconds first. If you answer in that time, nothing is sent.
 3. **You lock the Mac while two agents are already waiting.** One message says so: "2 agents need you: Codex, Claude Code". This is "Follow me".
 4. **You forgot.** If an agent still waits after 10 minutes, one reminder goes out. Up to three, then it stops.
-5. **Five agents finish within a minute.** One message, not five.
+5. **Five agents finish at nearly the same time.** The first goes out at once. What follows within 15 seconds is one more message, not four.
 
 ### At the desk
 
 6. **You want a sound, not a message.** One sound for "needs you" and one for "finished", the same for every tool.
-7. **Which window was it?** Click the session and its terminal, editor or app comes forward.
+7. **Which window was it?** Click the session and its terminal, editor or app comes forward. It's the app, not the exact tab.
 8. **You're in a meeting.** Pause for an hour, until tomorrow, or until you turn it back on. Waiting agents still show in the menu bar.
 
 ### When things go wrong
@@ -78,12 +76,13 @@ The app shows this table in each tool's settings, so nobody counts on an alert t
 16. **A tool update rewrites or drops its hooks.** Health notices that the hook is gone and offers Repair.
 17. **You edited the hook file yourself.** Your edits stay. The app only ever touches entries that call its own helper.
 18. **The hook file has a syntax error.** The app won't write to it. It says which file and which line.
-19. **The agent was killed.** Its session leaves "waiting" after the process is gone or the tool reports the session ended.
-20. **Your company manages the Mac.** If policy allows only managed hooks, or the Workflows app is off, the app says so and stops there.
+19. **You press Escape at a prompt.** Claude Code and Copilot don't report that, so the session keeps showing as waiting until your next prompt. "Done" in the panel clears it.
+20. **The agent was killed.** Its session leaves "waiting" after the process is gone or the tool reports the session ended.
+21. **Your company manages the Mac.** If policy allows only managed hooks, or the Workflows app is off, the app says so and stops there.
 
 ## Settings
 
-**General**: open at login, open in the background when an agent needs you, count in the menu bar, check for updates.
+**General**: open at login, open in the background when an agent needs you, count in the menu bar, check for updates (off by default).
 
 **Tools**: per tool, connect or disconnect, and switches for needs you, finished and failed. Each screen shows what the tool can't report.
 
@@ -92,7 +91,7 @@ The app shows this table in each tool's settings, so nobody counts on an alert t
 - Wait before sending when I'm at the Mac: off, 10, 20, 30 or 60 seconds.
 - Follow me: when I lock the Mac, tell me who's already waiting.
 - Remind me: off, or every 5, 10 or 30 minutes, up to three times.
-- Group: alerts within 15 seconds become one message.
+- Group: what follows a message within 15 seconds becomes one more message.
 - Ignore short tasks: don't say "finished" for a turn under a set time (off, 30 seconds, 1, 2 or 5 minutes).
 - Quiet hours: a start, an end and days. What was held arrives as one summary when they end, if it still matters.
 
@@ -103,9 +102,9 @@ The app shows this table in each tool's settings, so nobody counts on an alert t
 
 Prompts, code, answers, commands and full paths are never sent at any level. There's no setting for it, because the helper never stores them.
 
-**Sounds**: one for needs you, one for finished, volume, and mute while sharing the screen or in Focus where macOS tells us.
+**Sounds**: one for needs you, one for finished, and the volume.
 
-**Destinations**: the Teams address (kept in the Keychain), Send test, and what to check on the phone.
+**Teams**: the address (kept in the Keychain), Send test, and what to check on the phone.
 
 ## First run
 
@@ -123,7 +122,7 @@ One line per check, each with a plain result and a fix where there is one.
 - Helper installed, right version, can run
 - Each tool: hook present, unchanged, allowed by policy, last heard from
 - Codex: hooks trusted, as far as can be told from the last event
-- Queue: how many are waiting and since when
+- Queue: how many messages wait to go out
 - Destination: last send, last error
 - Login item and background open
 
@@ -135,12 +134,13 @@ One line per check, each with a plain result and a fix where there is one.
 - The helper gives up after one second whatever happens.
 - Events are written to disk first, as one file each, then handled by the app.
 - A queued message keeps its state across a crash or a restart.
-- Nothing is sent twice: each message has an id, and it's marked before the next one starts.
+- A message is taken off the queue once Teams accepts it. If the app crashes in that moment, the message may arrive twice, which beats not at all.
+- A hook that runs as a tool is about to quit is waited for, since it would be cut off otherwise. That takes a few milliseconds and never more than a second.
 
 ## Security
 
 - The webhook address is in the login Keychain, never in a file, a log, a crash report or a command's arguments.
-- Event files hold: tool, kind, time, a hash of the session id, folder name, and the app to bring forward. They're readable only by you, and are deleted after they're handled.
+- Event files hold: tool, kind, time, the tool's session id, folder name, and the app to bring forward. They're readable only by you, and are deleted after they're handled.
 - Redirects to another host are refused, and only https addresses on known Microsoft hosts are accepted for Teams.
 - No tracking and no network calls but the destination and the update check.
 - Uninstall removes only what the app added and leaves your files as they'd be without it.
@@ -153,4 +153,6 @@ One line per check, each with a plain result and a fix where there is one.
 
 **Next destinations**: Slack, ntfy, and a plain webhook. Each is one file.
 
-**Not planned**: approving from the phone. It would need a server or a way into the Mac, and on a managed Mac that isn't ours to open.
+**Being looked at**: answering an agent from Teams. What works and what it would take is in [REPLIES.md](REPLIES.md).
+
+**Not planned**: approving a permission prompt from the phone. A short message can't show enough to judge a command by.

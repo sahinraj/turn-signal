@@ -2,7 +2,7 @@
 
 ## Idea
 
-A turn signal tells the people around you what's about to happen, with one shape and one colour, and then it stops. The app should behave the same way: quiet until someone needs you, obvious when they do, gone once you've dealt with it.
+A turn signal tells the people around you what's about to happen, with one shape and one color, and then it stops. The app should behave the same way: quiet until someone needs you, obvious when they do, gone once you've dealt with it.
 
 ## The mark
 
@@ -15,18 +15,24 @@ Three chevrons. They light in order, once, when an agent starts to need you, the
 | Paused | Chevrons with two bars |
 | Problem | Chevrons with a dot |
 
-Shape carries the state, and colour only backs it up.
+Shape carries the state, and color only backs it up.
 
-## Colour
+## Glass
+
+The panel is a few separate cards of glass with nothing around them. Cards for agents that wait carry a little amber, the rest are clear. On macOS 26 and later it's Liquid Glass. Before that it's the system's blurred material in the same shapes, and with Reduce Transparency on it's solid.
+
+Windows use the system's own sidebar and forms, which bring their own glass. Glass is for what floats, so nothing inside a window gets it again.
+
+## Color
 
 | Use | Light | Dark |
 | --- | --- | --- |
-| Needs you (amber) | `#B45F00` text, `#FF9F0A` lamp | `#FFB340` |
-| Finished (teal) | `#0B7A75` | `#5AD1C8` |
-| Failed (red) | `#C0322B` | `#FF7A70` |
+| Needs you (amber) | `#A35400` text, `#FF9F0A` lamp | `#FFB340` |
+| Finished (teal) | `#0B6F6A` | `#62D3CA` |
+| Failed (red) | `#B62F27` | `#FF8B81` |
 | Running | secondary label | secondary label |
 
-Everything else is the system's own: window materials, label colours and the accent colour the person picked.
+Everything else is the system's own: window materials, label colors and the accent color the person picked.
 
 ## Type and layout
 
@@ -45,6 +51,6 @@ Short, plain, said the way a person would. "Codex needs you", not "Input require
 ## Access
 
 - Every control works from the keyboard, and each row reads as one sentence in VoiceOver: "Codex, in checkout web, needs permission, waiting 4 minutes."
-- No state is shown by colour alone.
+- No state is shown by color alone.
 - Text is at least 4.5 to 1 against its background.
 - Reduce Motion, Increase Contrast and larger text are respected.

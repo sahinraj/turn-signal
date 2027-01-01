@@ -8,7 +8,7 @@
 
 You start an agent, then you leave your desk. It stops to ask for permission a minute later and waits there for an hour. Turn Signal sits in the menu bar, watches all your agents in one place, and sends a message to Microsoft Teams when one needs you or finishes. Teams is already on your phone, so there's nothing new to install there.
 
-> **Early version.** The core is tested, including against the real Claude Code, Codex and Copilot command line tools. The Mac app hasn't been built on a Mac yet, and Antigravity support follows its documentation and hasn't been run yet. See [what's tested](#whats-tested).
+> **Early version.** The core is tested, including against the real Claude Code, Codex and Copilot command line tools. The Mac app builds and opens every screen in an automated check on macOS 26, but nobody has used it day to day yet. Antigravity support follows its documentation and hasn't been run. See [what's tested](#whats-tested).
 
 ## What it does
 
@@ -74,7 +74,8 @@ Each tool calls a small helper through its own hooks. The helper writes one file
 | Claude Code, Codex, Copilot CLI | Run for real against a made-up model |
 | Antigravity | Written from its documentation, not run |
 | Copilot in VS Code | Written from its documentation, not run |
-| The app itself | Written, but not built or run on a Mac yet |
+| The app's build and screens | Built on macOS 26 for every change, and every screen is opened and drawn with made-up sessions |
+| The installed app, day to day | Not yet |
 | A real Teams chat and a phone | Not yet |
 
 ## Known limits

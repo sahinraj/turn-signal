@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: Scripts/check.sh
+      - run: swift --version
+      - name: Test, and draw every screen
+        run: swift test
+        env:
+          SCREENS: ${{ github.workspace }}/build/screens
+      - run: Scripts/build.sh
+      - name: Try the helper inside the app
+        run: |
+          home=$(mktemp -d)
+          helper="build/Turn Signal.app/Contents/Helpers/turnsignal-hook"
+          echo '{"session_id":"s1","cwd":"/tmp/map-tiles"}' | HOME="$home" "$helper" codex Stop
+          ls "$home"/.turnsignal/events/*.json
+          plutil -lint "build/Turn Signal.app/Contents/Info.plist"
+      - name: Pack the app
+        if: always()
+        run: |
+          mkdir -p build/out
+          if [ -d "build/Turn Signal.app" ]; then ditto -c -k --keepParent "build/Turn Signal.app" build/out/Turn-Signal.zip; fi
+          if [ -d build/screens ]; then cp -R build/screens build/out/; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: turn-signal
+          path: build/out
+          retention-days: 14

@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Copy the page to the branch that's served
         run: |
           git config user.name "$(git log -1 --format=%an)"

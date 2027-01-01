@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Install help
+    url: https://github.com/sahinraj/turn-signal/blob/main/docs/INSTALL.md
+    about: Building it, connecting Teams, and what to ask IT on a company Mac.
+  - name: Security problem
+    url: https://github.com/sahinraj/turn-signal/security/advisories/new
+    about: Please report it privately, not in an issue.

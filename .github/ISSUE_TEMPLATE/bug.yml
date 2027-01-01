@@ -1,0 +1,48 @@
+name: Something doesn't work
+description: An alert that didn't come, came twice, or a screen that's wrong.
+labels: ["type:bug", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please leave out your Teams address, project names and code. **Copy report** on the Health page makes a report with none of those in it.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      placeholder: Codex asked a question while the Mac was locked, and no message came.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool?
+      multiple: true
+      options:
+        - Claude Code
+        - Codex
+        - GitHub Copilot CLI
+        - Copilot in VS Code
+        - Antigravity
+        - Not about one tool
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Health report
+      description: In Turn Signal, open Settings, Health, and press Copy report.
+      render: text
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "26.1"
+    validations:
+      required: true

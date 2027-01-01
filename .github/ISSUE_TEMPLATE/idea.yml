@@ -1,0 +1,17 @@
+name: Idea
+description: Something Turn Signal could do, or another place to send alerts.
+labels: ["type:feat", "status:needs-triage"]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: When would it help you?
+      description: Describe the moment, not only the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should happen?
+    validations:
+      required: true

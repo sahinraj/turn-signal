@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turn Signal: know when a coding agent needs you</title>
+  <meta name="description" content="A free Mac menu bar app that messages you in Microsoft Teams when Claude Code, Codex, Copilot or Antigravity needs you or finishes.">
+  <meta name="author" content="Sahin Raj">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Turn Signal">
+  <meta property="og:description" content="Know when a coding agent needs you, even when you've left your desk.">
+  <meta property="og:url" content="https://sahinraj.github.io/turn-signal/">
+  <meta property="og:image" content="https://sahinraj.github.io/turn-signal/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Turn Signal: know when a coding agent needs you">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffa21f">
+  <link rel="canonical" href="https://sahinraj.github.io/turn-signal/">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="hero">
+  <svg class="chevrons" viewBox="0 0 1180 820" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" fill="none" stroke="#f58a00" stroke-width="118" stroke-linecap="round" stroke-linejoin="round"><path opacity=".4" d="M90 90l300 320-300 320"/><path opacity=".65" d="M430 90l300 320-300 320"/><path d="M770 90l300 320-300 320"/></svg>
+  <header class="wrap top">
+    <a class="brand" href="#main"><img src="assets/icon.png" alt="" width="42" height="42"><span>Turn Signal</span></a>
+    <a class="far" href="#tools">Tools</a>
+    <a class="far" href="#privacy">Privacy</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/sahinraj/turn-signal">GitHub</a>
+  </header>
+  <main id="main" class="wrap first">
+    <div class="say">
+      <h1>Know when an agent needs you.</h1>
+      <p>You start a coding agent and leave your desk. A minute later it asks for permission, and waits. Turn Signal sits in your Mac's menu bar and sends a Microsoft Teams message to your phone.</p>
+      <div class="go">
+        <a class="button main" href="#install">Install it</a>
+        <a class="button plain" href="https://github.com/sahinraj/turn-signal">See the code</a>
+      </div>
+      <p class="small">Free and open source, for macOS 14 and later.</p>
+    </div>
+    <fieldset class="demo">
+      <legend>Pick a moment</legend>
+      <input type="radio" name="moment" id="m1" checked><label for="m1">You're at lunch</label>
+      <input type="radio" name="moment" id="m2"><label for="m2">You're at the Mac</label>
+      <input type="radio" name="moment" id="m3"><label for="m3">You get up</label>
+      <input type="radio" name="moment" id="m4"><label for="m4">Three finish at once</label>
+      <div class="stage">
+        <div class="one s1">
+          <div class="scene">
+            <div class="glass line"><span class="count">1</span><span><strong>1 agent needs you</strong><small>Longest wait 3 sec</small></span></div>
+            <div class="glass wait line"><span class="tool cx">Cx</span><span><strong>Codex</strong><small><em>Question</em> in map-tiles</small></span><em>3 sec</em></div>
+            <div class="glass"><div class="row"><b>Copilot</b><span>recipe-box</span><span>running 2 min</span></div><div class="row"><b>Antigravity</b><span>star-chart</span><span>finished 49 min</span></div></div>
+            <div class="phone"><div class="screen"><div class="who">Agent alerts<small>Your chat in Teams</small></div><div class="msg">Codex needs you<small>now</small></div></div></div>
+          </div>
+          <p class="why">The Mac is locked, so the message goes out straight away.</p>
+        </div>
+        <div class="one s2">
+          <div class="scene">
+            <div class="glass line"><span class="count">1</span><span><strong>1 agent needs you</strong><small>Longest wait 3 sec</small></span></div>
+            <div class="glass wait line"><span class="tool cx">Cx</span><span><strong>Codex</strong><small><em>Question</em> in map-tiles</small><small>Messages you in 17 sec</small></span><em>3 sec</em></div>
+            <div class="glass"><div class="row"><b>Copilot</b><span>recipe-box</span><span>running 2 min</span></div><div class="row"><b>Antigravity</b><span>star-chart</span><span>finished 49 min</span></div></div>
+            <div class="phone"><div class="screen"><div class="who">Agent alerts<small>Your chat in Teams</small></div><div class="quiet">Nothing yet</div></div></div>
+          </div>
+          <p class="why">It waits 20 seconds first. Answer in that time and your phone stays quiet.</p>
+        </div>
+        <div class="one s3">
+          <div class="scene">
+            <div class="glass line"><span class="count">2</span><span><strong>2 agents need you</strong><small>Longest wait 4 min</small></span></div>
+            <div class="glass wait line"><span class="tool cl">Cl</span><span><strong>Claude Code</strong><small><em>Permission</em> in weather-kit</small></span><em>4 min</em></div>
+            <div class="glass wait line"><span class="tool cx">Cx</span><span><strong>Codex</strong><small><em>Question</em> in map-tiles</small></span><em>1 min</em></div>
+            <div class="phone"><div class="screen"><div class="who">Agent alerts<small>Your chat in Teams</small></div><div class="msg">2 agents need you: Claude Code, Codex<small>now</small></div></div></div>
+          </div>
+          <p class="why">Lock the Mac while agents wait, and one message tells you who.</p>
+        </div>
+        <div class="one s4">
+          <div class="scene">
+            <div class="glass line"><span class="count none">✓</span><span><strong>Nobody is waiting</strong><small>No agents running</small></span></div>
+            <div class="glass"><div class="row"><b>Claude Code</b><span>weather-kit</span><span>finished 9 sec</span></div><div class="row"><b>Codex</b><span>map-tiles</span><span>finished 5 sec</span></div><div class="row"><b>Copilot</b><span>recipe-box</span><span>finished 2 sec</span></div></div>
+            <div class="phone"><div class="screen"><div class="who">Agent alerts<small>Your chat in Teams</small></div><div class="msg">Claude Code finished<small>a moment ago</small></div><div class="msg">2 agents finished: Codex, Copilot<small>now</small></div></div></div>
+          </div>
+          <p class="why">The first goes out at once. The rest share one message.</p>
+        </div>
+      </div>
+    </fieldset>
+  </main>
+</div>
+
+<section id="app">
+  <div class="wrap split">
+    <div>
+      <h2>Every agent, one glance</h2>
+      <p class="lead">The menu bar shows a count. Click it to see who's waiting, for how long, and why.</p>
+      <ul class="facts">
+        <li><h3>Click to go there</h3><p>Pick a session and its terminal or editor comes forward.</p></li>
+        <li><h3>Not too many messages</h3><p>Group what comes together, skip short tasks, set quiet hours, or pause for an hour.</p></li>
+        <li><h3>Nothing gets lost</h3><p>With no network, alerts wait on the Mac. Ones you've already answered are dropped.</p></li>
+      </ul>
+    </div>
+    <figure>
+      <div class="pair">
+        <img class="shot" src="assets/panel-light.png" width="396" height="475" alt="The panel in light mode. Two agents need you: Claude Code for a permission and Codex with a question. Three more sessions are listed below.">
+        <img class="shot" src="assets/panel-dark.png" width="396" height="475" alt="The same panel in dark mode.">
+      </div>
+      <figcaption>The real app on macOS 26, with made-up sessions.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <h2>What each tool can tell you</h2>
+    <p class="lead">Tools differ in what they report. The app shows the same table, so you never count on an alert that can't come.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="What each tool reports">
+      <table>
+        <thead><tr><th scope="col">Tool</th><th scope="col">Finished</th><th scope="col">Question</th><th scope="col">Permission</th><th scope="col">Error</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Claude Code</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><th scope="row">Codex</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td></tr>
+          <tr><th scope="row">GitHub Copilot CLI</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td>Partly</td></tr>
+          <tr><th scope="row">Copilot in VS Code</th><td class="yes">Yes</td><td>Partly</td><td>Partly</td><td>Partly</td></tr>
+          <tr><th scope="row">Antigravity</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <h2>You choose how much it says</h2>
+    <p class="lead">It starts on the first one.</p>
+    <div class="levels">
+      <div><div class="bubble">Codex needs you</div><h3>Tool only</h3><p>Which agent, and nothing else.</p></div>
+      <div><div class="bubble">Codex needs you: permission</div><h3>Tool and reason</h3><p>So you know if it's a quick yes.</p></div>
+      <div><div class="bubble">Codex needs you: permission in weather-kit</div><h3>Tool, reason and folder</h3><p>For when several run at once.</p></div>
+    </div>
+    <p class="never">Prompts, answers, code, commands and full paths are never sent and never saved. There's no account, no server and no tracking. The Teams address stays in your keychain.</p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap split rev">
+    <div>
+      <h2>It looks after itself</h2>
+      <p class="lead">Updates can drop a hook, and a Teams address can stop working. Health checks each part, says what's wrong in plain words, and offers the fix.</p>
+      <p>Each agent calls a small helper through its own hooks. The helper writes one file and leaves. It never uses the network and never changes what the agent does. Your own hooks stay as they are, and every file is backed up first.</p>
+    </div>
+    <figure>
+      <img class="shot" src="assets/health.png" width="868" height="644" loading="lazy" alt="The Health page. Everything works: the helper, each connected tool, Microsoft Teams and the messages waiting to go out.">
+      <figcaption>Health, with made-up results.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install it in three steps</h2>
+    <ol class="path">
+      <li><h3>Build it</h3><p>You need Xcode 16 or later. Run the lines below in Terminal.</p></li>
+      <li><h3>Connect your agents</h3><p>The setup guide finds them and shows each line it adds.</p></li>
+      <li><h3>Add Teams</h3><p>Paste the address from a Teams workflow, then send a test.</p></li>
+    </ol>
+    <pre tabindex="0"><code>git clone https://github.com/sahinraj/turn-signal.git
+cd turn-signal
+Scripts/build.sh
+cp -R "build/Turn Signal.app" /Applications/
+open "/Applications/Turn Signal.app"</code></pre>
+    <p>The <a href="https://github.com/sahinraj/turn-signal/blob/main/docs/INSTALL.md">install guide</a> covers Teams step by step, and what to ask IT if a company manages your Mac.</p>
+    <div class="early"><h3>This is an early version</h3><p>Every change is built and tested on a Mac, and the Claude Code, Codex and Copilot command line tools have been run for real. Nobody has used it day to day yet. <a href="https://github.com/sahinraj/turn-signal#whats-tested">See what's tested</a>, and <a href="https://github.com/sahinraj/turn-signal/issues/new/choose">report what breaks</a>.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Project links">
+      <a href="https://github.com/sahinraj/turn-signal">GitHub</a>
+      <a href="https://github.com/sahinraj/turn-signal/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/sahinraj/turn-signal/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/sahinraj/turn-signal/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/sahinraj">Sahin Raj</a>
+    </nav>
+    <p>An independent project, not affiliated with or endorsed by Anthropic, OpenAI, Google, GitHub or Microsoft.</p>
+  </div>
+</footer>
+</body>
+</html>

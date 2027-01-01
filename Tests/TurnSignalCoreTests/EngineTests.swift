@@ -216,8 +216,10 @@ import Testing
         hours.isOn = true
         hours.days = [6]  // Friday night into Saturday
         let friday = utc.date(from: DateComponents(year: 2027, month: 1, day: 1))!
-        let results = [21, 22, 23, 24 + 6, 24 + 7, 24 + 22].map {
-            hours.contains(friday.addingTimeInterval(Double($0) * 3600), calendar: utc)
+        // 9, 10 and 11 PM on Friday, then 6 AM, 7 AM and 10 PM on Saturday.
+        let hoursLater: [TimeInterval] = [21, 22, 23, 30, 31, 46]
+        let results = hoursLater.map { later in
+            hours.contains(friday.addingTimeInterval(later * 3600), calendar: utc)
         }
         #expect(results == [false, true, true, true, false, false])
     }

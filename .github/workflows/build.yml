@@ -13,22 +13,36 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+# Mac runners are free for public repositories only, so nothing runs in a private copy.
 jobs:
-  mac:
-    # Mac runners are free for public repositories only.
+  test:
     if: ${{ !github.event.repository.private }}
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: Scripts/check.sh
-      - run: swift --version
       - name: Test, and draw every screen
         run: swift test
         env:
           SCREENS: ${{ github.workspace }}/build/screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: build/screens
+          retention-days: 14
+
+  app:
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: Scripts/build.sh
       - name: Try the helper inside the app
         run: |
@@ -38,13 +52,10 @@ jobs:
           ls "$home"/.turnsignal/events/*.json
           plutil -lint "build/Turn Signal.app/Contents/Info.plist"
       - name: Pack the app
-        if: always()
         run: |
           mkdir -p build/out
-          if [ -d "build/Turn Signal.app" ]; then ditto -c -k --keepParent "build/Turn Signal.app" build/out/Turn-Signal.zip; fi
-          if [ -d build/screens ]; then cp -R build/screens build/out/; fi
+          ditto -c -k --keepParent "build/Turn Signal.app" build/out/Turn-Signal.zip
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: turn-signal
           path: build/out

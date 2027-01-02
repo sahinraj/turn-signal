@@ -33,7 +33,7 @@ jobs:
         run: swift test
         env:
           SCREENS: ${{ github.workspace }}/build/screens
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screens
@@ -69,7 +69,7 @@ jobs:
         run: |
           mkdir -p build/out
           ditto -c -k --keepParent "build/Turn Signal.app" build/out/Turn-Signal.zip
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: turn-signal
           path: build/out
